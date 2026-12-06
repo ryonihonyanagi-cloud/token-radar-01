@@ -229,11 +229,19 @@ export function parseSnapshot(text: string): Snapshot {
   }
 
   const watchlist = assertStringArray(parsed.watchlist, "watchlist");
+  const seenWatchlistSlugs = new Set<string>();
   for (let i = 0; i < watchlist.length; i++) {
     const slug = watchlist[i];
+    if (slug.trim().length === 0) {
+      throw new SnapshotError(`watchlist[${i}] must be a non-empty string`);
+    }
     if (!seenSlugs.has(slug)) {
       throw new SnapshotError(`watchlist[${i}] references unknown slug: "${slug}"`);
     }
+    if (seenWatchlistSlugs.has(slug)) {
+      throw new SnapshotError(`watchlist[${i}] has duplicate slug: "${slug}"`);
+    }
+    seenWatchlistSlugs.add(slug);
   }
 
   return {
