@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Radar</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-title-wrap">
+          <h1 class="brand-title">Token Radar</h1>
+          <span id="model-badge" class="badge badge-model"></span>
+        </div>
+        <div class="meta-line">
+          <span>Snapshot: <strong id="as-of" class="num">-</strong></span>
+          <span class="sep" aria-hidden="true">|</span>
+          <span>Source: <span id="source-text">-</span></span>
+        </div>
+      </div>
+
+      <nav class="tab-bar" role="tablist" aria-label="Dashboard views">
+        <button id="tab-board" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="view-board" data-view="board">Pre-Token Board</button>
+        <button id="tab-live" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-live" data-view="live" tabindex="-1">Recorded Tokens</button>
+        <button id="tab-model" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-model" data-view="model" tabindex="-1">Model &amp; Methodology</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section id="error-banner" class="error-banner" role="alert" hidden></section>
+
+    <section class="summary-bar" aria-label="Snapshot summary">
+      <div id="kpi-strip" class="kpi-strip"></div>
+      <p id="summary-notice" class="notice-strip"></p>
+    </section>
+
+    <section id="view-board" class="view-panel" role="tabpanel" aria-labelledby="tab-board">
+      <div class="filter-bar">
+        <div class="filter-group filter-search">
+          <label for="filter-q">Search</label>
+          <input id="filter-q" type="search" placeholder="Name, slug, category, or chain..." autocomplete="off">
+        </div>
+        <div class="filter-group">
+          <label for="filter-category">Category</label>
+          <select id="filter-category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-chain">Chain</label>
+          <select id="filter-chain">
+            <option value="">All chains</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-verdict">Farm verdict</label>
+          <select id="filter-verdict">
+            <option value="">All verdicts</option>
+            <option value="WORTH IT">WORTH IT</option>
+            <option value="MARGINAL">MARGINAL</option>
+            <option value="SKIP">SKIP</option>
+          </select>
+        </div>
+        <div class="filter-check">
+          <input id="filter-watchlist" type="checkbox">
+          <label for="filter-watchlist">Watchlist only</label>
+        </div>
+        <div class="filter-actions">
+          <button id="btn-clear-filters" class="btn btn-secondary" type="button">Reset filters</button>
+          <span id="board-count" class="count-label num" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="board-table" class="data-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-num"><button type="button" class="sort-btn" data-sort="rank">Rank <span class="sort-ind" aria-hidden="true"></span></button></th>
+              <th scope="col"><button type="button" class="sort-btn" data-sort="name">Protocol <span class="sort-ind" aria-hidden="true"></span></button></th>
+              <th scope="col" class="col-num"><button type="button" class="sort-btn" data-sort="tvl_usd">TVL <span class="sort-ind" aria-hidden="true"></span></button></th>
+              <th scope="col" class="col-num"><button type="button" class="sort-btn" data-sort="change_7d">7d change <span class="sort-ind" aria-hidden="true"></span></button></th>
+              <th scope="col" class="col-num"><button type="button" class="sort-btn" data-sort="age_days">Age <span class="sort-ind" aria-hidden="true"></span></button></th>
+              <th scope="col" class="col-num"><button type="button" class="sort-btn" data-sort="implied_value_usd">Implied value <span class="sub-th">(model est.)</span> <span class="sort-ind" aria-hidden="true"></span></button></th>
+              <th scope="col" class="col-num"><button type="button" class="sort-btn" data-sort="launch_odds">Launch odds <span class="sub-th">(cohort share)</span> <span class="sort-ind" aria-hidden="true"></span></button></th>
+              <th scope="col">Farm verdict</th>
+            </tr>
+          </thead>
+          <tbody id="board-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="board-empty" class="empty-state" hidden>
+        <p>No protocols match the current filters.</p>
+        <button id="btn-empty-reset" class="btn btn-primary" type="button">Clear all filters</button>
+      </div>
+    </section>
+
+    <section id="view-live" class="view-panel" role="tabpanel" aria-labelledby="tab-live" hidden>
+      <div class="panel-intro">
+        <p>Reference list of protocols with recorded tokens in the snapshot. Displayed without radar rank or implied model valuation; market caps are reported values (<code>n/a</code> when absent or non-reported).</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-group filter-search">
+          <label for="live-q">Search recorded tokens</label>
+          <input id="live-q" type="search" placeholder="Name, slug, category, or chain..." autocomplete="off">
+        </div>
+        <div class="filter-group">
+          <label for="live-category">Category</label>
+          <select id="live-category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button id="btn-live-clear" class="btn btn-secondary" type="button">Reset</button>
+          <span id="live-count" class="count-label num" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="live-table" class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Protocol</th>
+              <th scope="col">Category</th>
+              <th scope="col">Chains</th>
+              <th scope="col" class="col-num">TVL</th>
+              <th scope="col" class="col-num">Market Cap</th>
+              <th scope="col" class="col-num">7d change</th>
+              <th scope="col" class="col-num">Age</th>
+              <th scope="col" class="col-num">Listed at</th>
+            </tr>
+          </thead>
+          <tbody id="live-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="live-empty" class="empty-state" hidden>
+        <p>No recorded-token protocols match the current filter.</p>
+      </div>
+    </section>
+
+    <section id="view-model" class="view-panel" role="tabpanel" aria-labelledby="tab-model" hidden>
+      <div id="model-content" class="model-content"></div>
+    </section>
+  </main>
+
+  <div id="detail-backdrop" class="modal-backdrop" hidden>
+    <div id="detail-dialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1">
+      <div class="modal-header">
+        <div>
+          <h2 id="detail-title" class="modal-title"></h2>
+          <p id="detail-subtitle" class="modal-subtitle"></p>
+        </div>
+        <button id="detail-close" class="btn btn-secondary modal-close" type="button" aria-label="Close protocol details">Close</button>
+      </div>
+      <div id="detail-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="../data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
